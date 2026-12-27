@@ -31,7 +31,9 @@ function requirementRow(req, lists) {
 export async function jobFormView(ctx, { id }) {
   const v = ctx.vocabulary;
   const withAi = (await api("ai")).settings.provider !== "none";
-  const job = id ? await api(`jobs/${id}`) : { requirements: [], source: "", description: "" };
+  const job = id ? await api(`jobs/${id}`) : { requirements: [], source: "", description: "", ...ctx.draft };
+  const fromFront = !id && ctx.draft;
+  ctx.draft = null;
   const lists = Object.fromEntries(Object.keys(KINDS).map((k) => [k, uid()]));
   const options = { education: [...v.education_levels, ...v.degrees], experience: v.sectors, skill: v.skills, language: ["Inglés", "Español", "Árabe", "Alemán", "Francés"] };
   const optional = (map) => [["", "Sin indicar"], ...Object.entries(map)];
@@ -76,6 +78,7 @@ export async function jobFormView(ctx, { id }) {
   });
   read.addEventListener("click", () => extract(read, false));
   readAi.addEventListener("click", () => extract(readAi, true));
+  if (fromFront) extract(read, false);
 
   const payload = () => ({
     ...Object.fromEntries(["title", "company", "location", "description"].map((k) => [k, f[k].value])),

@@ -4,6 +4,8 @@ Asistente personal de búsqueda de empleo: guarda ofertas de cualquier portal, l
 
 **Usarla ahora:** <https://marbi8891.github.io/jobradar/>
 
+![Portada de JOBRADAR con el análisis de una oferta de ejemplo](docs/img/portada.webp)
+
 Hay dos versiones, con datos independientes:
 
 | | Web (`docs/`) | Servidor (`app/` y `web/`) |

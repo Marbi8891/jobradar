@@ -96,7 +96,7 @@ export async function documentsView(ctx, { id }) {
     h("div", { class: "head" }, h("div", {}, h("h1", {}, "CV y cartas"), h("p", {}, h("a", { href: `#/ofertas/${id}` }, job.title), job.company && `, ${job.company}`))),
     h("div", { class: "split" }, editor, h("div", {},
       h("section", { class: "panel" }, h("h2", {}, "Nuevo borrador"), h("form", { onsubmit: generate }, field("Documento", kind), ask,
-        h("label", { class: "inline" }, withAi, "Redactar con IA"),
+        ready && h("label", { class: "inline" }, withAi, "Redactar con IA"),
         ready ? h("p", { class: "muted" }, `En el CV, la IA solo escribe el resumen. Claude recibe la oferta y tu perfil, sin tu nombre ni contacto.`)
           : h("p", { class: "muted" }, "Esta versión no tiene IA: se usan plantillas."),
         error.node, create, progress)),
