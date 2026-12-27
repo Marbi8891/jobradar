@@ -1,0 +1,41 @@
+name: jobradar
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jobradar
+      POSTGRES_DB: jobradar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta .env. Mira el paso 1 del README}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobradar -d jobradar"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      JOBRADAR_DATABASE_URL: postgresql+psycopg://jobradar:${POSTGRES_PASSWORD}@db:5432/jobradar
+      JOBRADAR_ENCRYPTION_KEY: ${JOBRADAR_ENCRYPTION_KEY:?Falta .env. Mira el paso 1 del README}
+      JOBRADAR_ALLOWED_HOSTS: ${JOBRADAR_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      JOBRADAR_COOKIE_SECURE: ${JOBRADAR_COOKIE_SECURE:-false}
+      JOBRADAR_LOG_LEVEL: ${JOBRADAR_LOG_LEVEL:-INFO}
+      # Ollama instalado en este equipo, o en un contenedor que publique el puerto 11434
+      JOBRADAR_OLLAMA_URL: ${JOBRADAR_OLLAMA_URL:-http://host.docker.internal:11434}
+      JOBRADAR_OPENAI_API_KEY: ${JOBRADAR_OPENAI_API_KEY:-}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports:
+      # Solo accesible desde este equipo
+      - "127.0.0.1:${JOBRADAR_PORT:-8020}:8000"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  db:
