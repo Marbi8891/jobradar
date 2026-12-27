@@ -1,6 +1,7 @@
 import { api } from "../api.js";
 import { bars, columns } from "../charts.js";
 import { h } from "../dom.js";
+import { roleSearches } from "../portals.js";
 import { date, plural, STAGES } from "../format.js";
 
 const list = (title, rows, line, empty) => h("section", { class: "panel" }, h("h2", {}, title), rows.length
@@ -8,12 +9,12 @@ const list = (title, rows, line, empty) => h("section", { class: "panel" }, h("h
   : h("p", { class: "muted" }, empty));
 
 export async function dashboardView() {
-  const d = await api("dashboard");
+  const [d, prefs] = await Promise.all([api("dashboard"), api("preferences")]);
   if (!d.total) {
     return [h("h1", {}, "Panel"), h("section", { class: "empty" },
       h("h2", {}, "Añade tu primera oferta"),
       h("p", {}, "Pega el texto de una oferta de cualquier portal. JOBRADAR lee los requisitos, los compara con tu perfil y te explica la nota."),
-      h("div", { class: "actions" }, h("a", { class: "button primary", href: "#/ofertas/nueva" }, "Añadir oferta"), h("a", { class: "button", href: "#/perfil" }, "Completar perfil")))];
+      h("div", { class: "actions" }, h("a", { class: "button primary", href: "#/ofertas/nueva" }, "Añadir oferta"), h("a", { class: "button", href: "#/perfil" }, "Completar perfil"))), roleSearches(prefs)];
   }
   const n = (...stages) => stages.reduce((sum, k) => sum + (d.stages[k] ?? 0), 0);
   const tile = (label, value, href) => h("li", {}, h("a", { href }, h("strong", {}, value), h("span", {}, label)));
@@ -33,6 +34,7 @@ export async function dashboardView() {
     h("div", { class: "grid" },
       list("Mejor encaje sin enviar", d.best, (r) => `${r.score}/100`, "Ninguna oferta llega a «Recomendada». Completa tu perfil o añade más ofertas."),
       list("Cierran en 7 días", d.closing, (r) => date(r.closes_at), "Ninguna oferta cierra esta semana."),
+      roleSearches(prefs),
       list("Sin respuesta desde hace 14 días", d.waiting, (r) => `Enviada ${date(r.applied_at)}`, "Nada pendiente de reclamar."),
       columns("Candidaturas enviadas por semana", d.sent_per_week.map((w) => ({ label: date(w.week).replace(/ (de )?\d{4}$/, ""), value: w.count })),
         d.sent ? `Han respondido a ${d.answered} de ${plural(d.sent, "candidatura", "candidaturas")} (${Math.round((d.answered / d.sent) * 100)} %).` : "Aún no has enviado ninguna candidatura."),

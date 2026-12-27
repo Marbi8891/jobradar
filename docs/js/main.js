@@ -42,7 +42,7 @@ function shell() {
     h("header", { class: "side" },
       h("a", { class: "brand", href: "#/" }, h("img", { src: "icon.svg", alt: "", width: 32, height: 32 }), "JOBRADAR"),
       h("nav", { "aria-label": "Principal" }, NAV.map(([href, label, d]) => h("a", { href }, s("svg", { viewBox: "0 0 24 24", width: 20, height: 20, "aria-hidden": "true" }, s("path", { d })), label))),
-      h("a", { class: "about", href: "#/inicio" }, "Qué es JOBRADAR"),
+      !window.claude && h("a", { class: "about", href: "#/inicio" }, "Qué es JOBRADAR"),
       h("claude-share", { hidden: true }, h("button", {}, "Compartir"))),
     h("div", { class: "page" },
       h("div", { class: "top" },
@@ -58,7 +58,7 @@ async function render() {
   const [path, query = ""] = (location.hash.slice(1) || "/").split("?");
   const params = new URLSearchParams(query);
   // La portada recibe a quien aún no ha guardado nada; después, la raíz abre el panel.
-  if (path === "/inicio" || (path === "/" && !(await api("dashboard")).total && !(await api("profile")).items.length)) {
+  if (!window.claude && (path === "/inicio" || (path === "/" && !(await api("dashboard")).total && !(await api("profile")).items.length))) {
     if (mine !== turn) return;
     main = null;
     document.body.className = "site";

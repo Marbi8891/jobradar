@@ -99,6 +99,7 @@ export async function documentsView(ctx, { id }) {
         ready && h("label", { class: "inline" }, withAi, "Redactar con IA"),
         ready ? h("p", { class: "muted" }, `En el CV, la IA solo escribe el resumen. Claude recibe la oferta y tu perfil, sin tu nombre ni contacto.`)
           : h("p", { class: "muted" }, "Esta versión no tiene IA: se usan plantillas."),
+        h("p", { class: "muted" }, "En puestos administrativos y de atención al cliente, el CV deja fuera las herramientas y cursos técnicos que la oferta no pide."),
         error.node, create, progress)),
       h("section", { class: "panel" }, h("h2", {}, "Versiones"), versions), checks)),
   ];

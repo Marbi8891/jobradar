@@ -1,14 +1,8 @@
 import { api } from "../api.js";
+import { searches } from "../portals.js";
 import { dial } from "../dial.js";
 import { field, h, select } from "../dom.js";
 import { date, euros, plural, salary, STAGES, VERDICTS } from "../format.js";
-
-// Enlaces de búsqueda públicos: se abren en tu navegador. JOBRADAR no descarga nada de estos portales.
-const PORTALS = {
-  LinkedIn: (q, l) => `https://www.linkedin.com/jobs/search/?keywords=${q}&location=${l}`,
-  Indeed: (q, l) => `https://es.indeed.com/jobs?q=${q}&l=${l}`,
-  InfoJobs: (q) => `https://www.infojobs.net/jobsearch/search-results/list.xhtml?keyword=${q}`,
-};
 
 export function facts(job, vocabulary) {
   return [job.location, vocabulary.modalities[job.modality], vocabulary.contracts[job.contract], vocabulary.workdays[job.workday], salary(job)].filter(Boolean);
@@ -45,8 +39,6 @@ export async function jobsView(ctx, { params }) {
   const query = new URLSearchParams({ q: state.q, stage: state.stage, min_score: state.min || "0", sort: state.sort, page: state.page });
   const data = await api(`jobs?${query}`);
   const chips = understood(data.filters, ctx.vocabulary);
-  const terms = encodeURIComponent(data.filters.text || state.q);
-  const place = encodeURIComponent(data.filters.location || "Comunidad de Madrid");
   const filtered = state.q || state.stage || state.min;
   const control = (label, key, options) => field(label, select(options, state[key], { onchange: (e) => ctx.go(link({ [key]: e.target.value })) }));
   return [
@@ -66,7 +58,6 @@ export async function jobsView(ctx, { params }) {
       data.page > 1 && h("a", { class: "button", href: link({ page: String(data.page - 1) }) }, "Anterior"),
       h("span", {}, `Página ${data.page} de ${data.pages}`),
       data.page < data.pages && h("a", { class: "button", href: link({ page: String(data.page + 1) }) }, "Siguiente")) : null,
-    data.filters.text ? h("p", { class: "portals" }, "Buscar lo mismo en: ", Object.entries(PORTALS).map(([name, url]) =>
-      h("a", { href: url(terms, place), target: "_blank", rel: "noopener noreferrer" }, `${name} (se abre aparte)`))) : null,
+    data.filters.text ? h("p", { class: "portals" }, "Buscar lo mismo en: ", searches(data.filters.text || state.q, data.filters.location || "Comunidad de Madrid")) : null,
   ].filter(Boolean);
 }

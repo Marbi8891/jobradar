@@ -13,6 +13,7 @@ Hay dos versiones, con datos independientes:
 | Instalación | Ninguna | Docker |
 | Datos | En tu navegador (IndexedDB) | En tu PostgreSQL, con cuenta y contraseña |
 | IA | No | Ollama u OpenAI, opcional |
+| Puestos objetivo con búsquedas en portales | Sí | No |
 | Tecnología | JavaScript sin frameworks | Python, FastAPI, SQLAlchemy |
 
 La web no envía tus datos a ningún servidor. A cambio, solo existen en ese navegador: descarga una copia desde **Ajustes** de vez en cuando. Esa copia también sirve para pasar los datos a otro dispositivo.

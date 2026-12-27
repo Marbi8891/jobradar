@@ -278,3 +278,7 @@ mark.no { text-decoration: underline dashed var(--bad) 2px; text-underline-offse
 }
 @media (prefers-reduced-motion: reduce) { .radar .echo { transition: none; } }
 @media (forced-colors: active) { mark.yes { outline: 1px solid; } .weights .fill { background: CanvasText; } }
+
+.searches li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; min-height: 44px; border-top: 1px solid var(--line); }
+.searches li:first-child { border: 0; }
+.searches a { display: inline-flex; align-items: center; min-height: 32px; }

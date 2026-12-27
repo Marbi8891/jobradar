@@ -81,8 +81,25 @@ def _lines(kind: str, items: list[ProfileItem]) -> list[str]:
     return lines
 
 
+def _relevant(job: Job, items: Sequence[ProfileItem]) -> list[ProfileItem]:
+    """En puestos no técnicos, aparta las competencias y cursos técnicos que la oferta no pide."""
+    sectors = set(t.find_all(f"{job.title} {job.sector or ''}", t.SECTORS))
+    technical = next(f for f in t.FAMILIES if "Informática" in f)
+    if not sectors or sectors & technical:
+        return list(items)
+    asked = _matched(job, items)
+
+    def out_of_place(i: ProfileItem) -> bool:
+        course = i.kind == "education" and not i.level
+        known = set(t.find_all(i.name, t.SKILLS))
+        return (i.kind == "skill" or course) and i.name not in asked and bool(known) and not known & t.OFFICE
+
+    return [i for i in items if not out_of_place(i)]
+
+
 def build_cv(profile: ProfileData, items: Sequence[ProfileItem], job: Job, summary: str) -> str:
-    """CV completo del perfil. Cambia el orden según la oferta; no añade ni oculta nada."""
+    """CV del perfil, ordenado y filtrado según la oferta. No añade nada que no esté en el perfil."""
+    items = _relevant(job, items)
     out = [f"# {profile.full_name or NAME}"]
     out += [x for x in (profile.headline, "  |  ".join(x for x in (profile.city, profile.contact) if x)) if x]
     if summary:

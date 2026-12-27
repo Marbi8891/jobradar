@@ -10,6 +10,7 @@ function preferences(p, v) {
     sectors: checks("Sectores prioritarios", v.sectors.map((s) => [s, s]), p.sectors),
   };
   const locations = h("textarea", { rows: 6, value: p.locations.join("\n") });
+  const roles = h("textarea", { rows: 6, value: p.roles.join("\n") });
   const salary = h("input", { type: "number", min: 0, step: 500, value: p.salary_min ?? "" });
   const total = h("p", { role: "status" });
   const weights = Object.fromEntries(Object.keys(CRITERIA).map((k) => [k, h("input", { type: "number", min: 0, max: 100, step: 1, required: true, value: p.weights[k], oninput: () => sum() })]));
@@ -24,6 +25,7 @@ function preferences(p, v) {
       try {
         const body = {
           ...Object.fromEntries(Object.entries(groups).map(([k, g]) => [k, checked(g)])),
+          roles: roles.value.split("\n").map((x) => x.trim()).filter(Boolean),
           locations: locations.value.split("\n").map((x) => x.trim()).filter(Boolean),
           salary_min: salary.value === "" ? null : Number(salary.value),
           weights: Object.fromEntries(Object.entries(weights).map(([k, i]) => [k, Number(i.value)])),
@@ -35,6 +37,7 @@ function preferences(p, v) {
   };
   return h("form", { class: "form", onsubmit: submit }, h("section", { class: "panel" }, h("h2", {}, "Preferencias de empleo"),
     Object.values(groups), h("div", { class: "cols" },
+      field("Puestos que buscas", roles, "Uno por línea. El panel te da la búsqueda hecha en cada portal."),
       field("Zonas prioritarias", locations, "Una por línea. El resto de la Comunidad de Madrid puntúa 60 %."),
       field("Salario mínimo", salary, "Euros brutos al año. Vacío, el salario no puntúa.")),
     h("fieldset", {}, h("legend", {}, "Peso de cada criterio"), h("div", { class: "cols" }, Object.entries(CRITERIA).map(([k, label]) => field(label, weights[k]))), total),

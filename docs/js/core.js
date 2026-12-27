@@ -227,7 +227,18 @@ function ordered(job, items, kind) {
   const key = (i) => [first.includes(i.name) ? first.indexOf(i.name) : 999, kind === "experience" && meets(findAll(i.name, V.SECTORS), fam) ? 0 : 1];
   return items.filter((i) => i.kind === kind).map((i) => [i, key(i)]).sort(([, a], [, b]) => a[0] - b[0] || a[1] - b[1]).map(([i]) => i);
 }
-export function buildCv(profile, items, job, summary) {
+/** En puestos no técnicos, aparta las competencias y cursos técnicos que la oferta no pide. */
+function relevant(job, items) {
+  const sectors = findAll(`${job.title} ${job.sector ?? ""}`, V.SECTORS);
+  if (!sectors.length || meets(sectors, V.FAMILIES.find((f) => f.includes("Informática")))) return items;
+  const asked = matched(job, items);
+  return items.filter((i) => {
+    const known = findAll(i.name, V.SKILLS), course = i.kind === "education" && !i.level;
+    return !((i.kind === "skill" || course) && !asked.includes(i.name) && known.length && !meets(known, V.OFFICE));
+  });
+}
+export function buildCv(profile, all, job, summary) {
+  const items = relevant(job, all);
   const out = [`# ${profile.full_name || NAME}`, ...[profile.headline, [profile.city, profile.contact].filter(Boolean).join("  |  ")].filter(Boolean)];
   if (summary) out.push("", "## Perfil", summary);
   for (const [kind, title] of SECTIONS) {

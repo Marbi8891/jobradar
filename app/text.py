@@ -29,6 +29,45 @@ SKILLS: dict[str, tuple[str, ...]] = {
     "Excel": ("excel", "hojas de calculo"),
     "Word": ("word",),
     "Microsoft Office": ("microsoft office", "ms office", "paquete office", "ofimatica", "office 365"),
+    "Outlook": ("outlook",),
+    "PowerPoint": (
+        "powerpoint",
+        "power point",
+    ),
+    "Gestión documental": (
+        "gestion documental",
+        "gestion de documentacion",
+        "control documental",
+        "document control",
+        "archivo de documentacion",
+    ),
+    "Atención telefónica": (
+        "atencion telefonica",
+        "gestion de llamadas",
+        "recepcion de llamadas",
+    ),
+    "Gestión de citas": (
+        "gestion de citas",
+        "gestion de agenda",
+        "gestion de agendas",
+        "concertacion de citas",
+    ),
+    "Introducción de datos": (
+        "introduccion de datos",
+        "grabacion de datos",
+        "data entry",
+    ),
+    "Conciliación de facturas": (
+        "conciliacion de facturas",
+        "conciliacion de albaranes",
+        "cotejo de facturas",
+    ),
+    "VirtualBox": ("virtualbox",),
+    "OpenVAS": (
+        "openvas",
+        "gvm",
+    ),
+    "Metasploit": ("metasploit",),
     "ContaPlus": ("contaplus",),
     "Nominaplus": ("nominaplus",),
     "Facturaplus": ("facturaplus",),
@@ -63,13 +102,20 @@ SKILLS: dict[str, tuple[str, ...]] = {
     "Wireshark": ("wireshark",),
     "Nessus": ("nessus",),
     "Burp Suite": ("burp", "burp suite"),
-    "Redes": ("redes informaticas", "redes lan", "administracion de redes", "tcp/ip"),
+    "Redes TCP/IP": ("redes informaticas", "redes lan", "administracion de redes", "tcp/ip"),
     "Ciberseguridad": ("ciberseguridad", "seguridad informatica"),
     "Power BI": ("power bi",),
     "Carnet de conducir": ("carnet de conducir", "permiso de conducir", "carnet b"),
 }
 # «Microsoft Office» se da por cubierto si el perfil incluye alguno de sus programas.
 IMPLIED_BY: dict[str, tuple[str, ...]] = {"Microsoft Office": ("Excel", "Word")}
+
+# Competencias de oficina: el resto de SKILLS son técnicas y sobran en un CV administrativo si nadie las pide.
+OFFICE = {
+    "Excel", "Word", "Microsoft Office", "Outlook", "PowerPoint", "Gestión documental", "Atención telefónica",
+    "Gestión de citas", "Introducción de datos", "Conciliación de facturas", "ContaPlus", "Nominaplus", "Facturaplus",
+    "A3", "Sage", "SAP", "CRM", "Power BI", "Windows", "Carnet de conducir",
+}  # fmt: skip
 
 LANGUAGES: dict[str, tuple[str, ...]] = {
     "Español": ("espanol", "castellano"),

@@ -26,6 +26,7 @@ const guard = async (action) => {
 
 const PROFILE = { full_name: "", headline: "", city: "", contact: "", summary: "", items: [] };
 const PREFERENCES = {
+  roles: [],
   locations: ["Madrid"], modalities: ["remoto", "hibrido", "presencial"],
   contracts: ["indefinido", "temporal", "practicas"], workdays: ["completa", "parcial"], sectors: Object.keys(core.V.SECTORS), salary_min: null, weights: core.WEIGHTS,
 };
@@ -118,7 +119,7 @@ const ROUTES = [
   ["GET", /^preferences$/, preferences],
   ["PUT", /^preferences$/, async (_, body) => {
     if (Object.values(body.weights).reduce((a, b) => a + b, 0) !== 100) fail(422, "Los pesos deben sumar 100");
-    await saveOwn("preferences", copy(body));
+    await saveOwn("preferences", copy({ ...PREFERENCES, ...body }));
     return { rescored: store.jobs.size };
   }],
   ["GET", /^accessibility$/, () => ({ text: store.accessibility?.text ?? "" })],

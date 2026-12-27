@@ -86,3 +86,9 @@ def test_whole_words_and_longest_place():
 
 def test_empty_offer():
     assert extract("", "").requirements == []
+
+
+def test_every_skill_recognises_its_own_name():
+    from app.text import SKILLS
+
+    assert [k for k in SKILLS if k not in find_all(k, SKILLS)] == []
