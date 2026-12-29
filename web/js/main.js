@@ -36,7 +36,7 @@ function shell() {
       h("a", { class: "brand", href: "#/" }, h("img", { src: "/icon.svg", alt: "", width: 28, height: 28 }), "JOBRADAR"),
       h("nav", { "aria-label": "Principal" }, NAV.map(([href, label]) => h("a", { href }, label)))),
     h("div", { class: "page" },
-      h("div", { class: "top" },
+      h("section", { class: "top", "aria-label": "Buscar y añadir" },
         h("form", { role: "search", onsubmit: (e) => { e.preventDefault(); ctx.go(`#/ofertas?q=${encodeURIComponent(search.value.trim())}`); } },
           search, h("button", {}, "Buscar")),
         h("a", { class: "button primary", href: "#/ofertas/nueva" }, "Añadir oferta")),

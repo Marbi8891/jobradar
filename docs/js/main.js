@@ -45,7 +45,7 @@ function shell() {
       !window.claude && h("a", { class: "about", href: "#/inicio" }, "Qué es JOBRADAR"),
       h("claude-share", { hidden: true }, h("button", {}, "Compartir"))),
     h("div", { class: "page" },
-      h("div", { class: "top" },
+      h("section", { class: "top", "aria-label": "Buscar y añadir" },
         h("form", { role: "search", onsubmit: (e) => { e.preventDefault(); ctx.go(`#/ofertas?q=${encodeURIComponent(search.value.trim())}`); } },
           search, h("button", {}, "Buscar")),
         h("a", { class: "button primary", href: "#/ofertas/nueva" }, "Añadir oferta")),

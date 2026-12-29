@@ -1,5 +1,7 @@
 # JOBRADAR
 
+[![Pruebas](https://github.com/Marbi8891/jobradar/actions/workflows/ci.yml/badge.svg)](https://github.com/Marbi8891/jobradar/actions/workflows/ci.yml)
+
 Asistente personal de búsqueda de empleo: guarda ofertas de cualquier portal, las compara con tu perfil, explica la nota y sigue cada candidatura.
 
 **Usarla ahora:** <https://marbi8891.github.io/jobradar/>
@@ -67,7 +69,7 @@ Límites que conviene conocer:
 - La comprobación del texto detecta herramientas, idiomas, títulos y años conocidos que no constan en tu perfil. No detecta empresas, logros ni funciones inventadas: lee cada documento entero.
 - Se atiende una petición de IA a la vez.
 
-## Actualizar desde la 0.1
+## Actualizar
 
 1. Haz una copia de seguridad (más abajo).
 2. Descomprime la versión nueva sobre la carpeta, conservando tu `.env`.
@@ -83,7 +85,7 @@ Límites que conviene conocer:
 
 La formación en curso cuenta la mitad. El código está en `app/scoring.py`.
 
-## Qué no hace todavía
+## Qué no hace
 
 - No busca ofertas en internet por sí solo. Los enlaces a LinkedIn, Indeed e InfoJobs abren su buscador en tu navegador.
 - No envía alertas ni recordatorios.
@@ -112,11 +114,13 @@ docker compose start app
 
 ## Desarrollo
 
-Python 3.12 o superior y un PostgreSQL con dos bases: una de trabajo y otra de pruebas, que se vacía en cada test.
+Python 3.12 o superior y un PostgreSQL con dos bases: una de trabajo y otra de pruebas, que se vacía en cada test. Créalas en UTF-8.
 
 ```
 pip install -r requirements-dev.txt
+playwright install chromium             # una vez; con JOBRADAR_BROWSER=chrome usa tu Chrome
 pytest tests/unit                       # sin base de datos
+pytest tests/web                        # la versión web, en un navegador real
 JOBRADAR_TEST_DATABASE_URL=postgresql+psycopg://usuario:clave@localhost/jobradar_test pytest
 ruff check . && ruff format --check . && mypy
 ```
@@ -132,7 +136,7 @@ ruff check . && ruff format --check . && mypy
 | `app/jobs.py`, `account.py`, `auth.py`, `dashboard.py` | API |
 | `web/` | Interfaz del servidor, sin compilación |
 | `docs/` | Versión web completa, la que publica GitHub Pages |
-| `docs/js/core.js`, `engine.js` | La misma lógica portada a JavaScript. Si cambias una regla en Python, cámbiala también aquí |
+| `docs/js/core.js`, `engine.js` | La misma lógica portada a JavaScript. Si cambias una regla en Python, cámbiala también aquí: `tests/web/test_parity.py` falla si no coinciden |
 | `adr/` | Decisiones de arquitectura |
 
 La especificación OpenAPI está en `/api/openapi.json`. Se importa en Postman o Bruno.
@@ -144,6 +148,10 @@ Para probar la versión web en local: `python -m http.server -d docs 8000` y abr
 ## Producción del servidor
 
 Pon delante un proxy con HTTPS y define en `.env` `JOBRADAR_COOKIE_SECURE=true` y `JOBRADAR_ALLOWED_HOSTS=tu-dominio,localhost`. El límite de intentos de acceso cuenta por IP de conexión: detrás de un proxy, todos comparten el mismo contador. Ajústalo antes de exponerlo a internet.
+
+## Licencia
+
+MIT. Consulta [LICENSE](LICENSE).
 
 ## Licencias de terceros
 

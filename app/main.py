@@ -56,7 +56,7 @@ def configure_logging(level: str) -> None:
 
 settings = get_settings()
 configure_logging(settings.log_level)
-app = FastAPI(title="JOBRADAR", version="0.2.0", docs_url=None, redoc_url=None, openapi_url="/api/openapi.json")
+app = FastAPI(title="JOBRADAR", version="1.0.0", docs_url=None, redoc_url=None, openapi_url="/api/openapi.json")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts.split(","))
 
 
